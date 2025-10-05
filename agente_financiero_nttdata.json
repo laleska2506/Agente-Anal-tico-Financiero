@@ -1,0 +1,619 @@
+{
+  "name": "analisis_financiero",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        56,
+        112
+      ],
+      "id": "98b6a17f-3a4a-4611-a4d1-69f75be0e424",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "PzXoUdmY15atcISi",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Analisis financiero",
+        "formDescription": "Por favor incluye todos los analisis financiero para proceder con el análisis",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "estado financiero y flujo de claja",
+              "fieldType": "file",
+              "acceptFileTypes": ".json"
+            },
+            {
+              "fieldLabel": "analisis de mercado",
+              "fieldType": "file",
+              "acceptFileTypes": ".json"
+            },
+            {
+              "fieldLabel": "analisis de liderazgo",
+              "fieldType": "file",
+              "acceptFileTypes": ".json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -688,
+        288
+      ],
+      "id": "ced7c6d3-940e-434b-a26e-d8e795e561e6",
+      "name": "On form submission",
+      "webhookId": "6d181d56-6e0a-4525-ba73-284020cdd1c0"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "analisis_de_mercado",
+        "destinationKey": "analisis_mercado",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        288
+      ],
+      "id": "453437da-0fff-4838-bc76-60e00a8ff806",
+      "name": "extracion estudio de mercado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98685920-0980-4e60-91c7-737530dc6dcb",
+              "name": "analisis_mercado",
+              "value": "={{ $json.analisis_mercado }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        288
+      ],
+      "id": "a92dbae5-ce97-4f87-8d0b-8be846eeac47",
+      "name": "convertir data json"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.text }}"
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        1936,
+        288
+      ],
+      "id": "19c9ed86-3654-4338-9805-34d864d07af3",
+      "name": "Form",
+      "webhookId": "ce04dfa0-c877-44d3-8f16-7fb9104e63c0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=A partir de la data realiza lo siguiente:\n\n{{ JSON.stringify($json.analisis_mercado) }}\n\n### Tarea\nEl sector anchovetero peruano entró en 2024-2025 con una notable recuperación tras el El Niño 2023. La abundancia de biomasa permitió cuotas históricamente altas y un boom de exportaciones, lo que elevó el PIB pesquero y redujo los costos unitarios de producción. Sin embargo, el exceso de oferta y la incertidumbre sobre la demanda china presionaron a la baja los precios internacionales. Las condiciones climáticas transitaron de un Niño costero a neutral con perspectiva de La Niña débil; las temperaturas superficiales muestran variabilidad intraestacional que sigue condicionando la distribución del recurso. En el plano regulatorio, el Estado mantuvo un enfoque precautorio, con cuotas elevadas pero cierres anticipados y control estricto de tallas. Controversias como la aplicación de la Ley de Extinción de Dominio y las exigencias de la industria por mayor previsibilidad regulatoria demuestran que la sostenibilidad requiere no solo de ciencia y vigilancia, sino también de diálogo y políticas coherentes que eviten criminalizar a quienes dependen de este recurso clave.\n\nCon base en este contexto y en la información de la empresa:\n- Selecciona exactamente *5 indicadores clave*.  \n- Para cada indicador, devuelve:\n  - *name*: nombre del indicador.  \n  - *values*: una lista con los 5 valores anuales del indicador (ejemplo: [2021, 2022, 2023, 2024, 2025]).  \n  - *reason*: una explicación breve y estratégica de por qué este indicador es crítico para la evaluación de la empresa.  \n\n### Orientación\nTu salida será utilizada por *otro agente especializado* que realizará el *análisis financiero final* (no lo hagas tú, solo prepara los indicadores para que ese otro agente los procese).  \n\n### Formato de Salida (SOLO JSON VÁLIDO)\nDebes responder únicamente con un objeto JSON en esta estructura:\n\n{\n  \"indicators\": [\n    {\n      \"name\": \"<nombre del indicador>\",\n      \"values\": [<valor_2021>, <valor_2022>, <valor_2023>, <valor_2024>, <valor_2025>],\n      \"reason\": \"<explicación estratégica de por qué este indicador es importante>\"\n    },\n    {\n      \"name\": \"...\",\n      \"values\": [...],\n      \"reason\": \"...\"\n    }\n  ]\n}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        288
+      ],
+      "id": "172b9cd8-607f-41a3-ace0-c3027ac44cd6",
+      "name": "Agente - análisis de mercado"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convierte estos json en HTML:\n\n{{ $('Edit Fields').item.json.analisis_financiero }} {{ $json.analisis_final }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Convierte este json a una pagina HTML"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1584,
+        288
+      ],
+      "id": "9aa3ff2a-a1d6-4b3c-8dbb-25d451ac7f37",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1656,
+        512
+      ],
+      "id": "d4e10d46-6b83-4e67-868b-0a697de9eb15",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "PzXoUdmY15atcISi",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "estado_financiero_y_flujo_de_claja",
+        "destinationKey": "estado_financiero",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -8
+      ],
+      "id": "03f790f4-8d8e-4390-b98b-156f99d31664",
+      "name": "extracion de datos estados financieros"
+    },
+    {
+      "parameters": {
+        "operation": "fromJson",
+        "binaryPropertyName": "analisis_de_liderazgo",
+        "destinationKey": "analisis_liderazgo",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        576
+      ],
+      "id": "b931fe4f-8b5e-4367-aba6-640b464ea810",
+      "name": "extracion de analisis de liderazgo"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "583156aa-7fee-46f2-ba9f-776b2ae096e7",
+              "name": "estado_financiero",
+              "value": "={{ $json.estado_financiero }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        -8
+      ],
+      "id": "4cf1480d-16d1-437d-b22f-1b5112940d0b",
+      "name": "convertir data a json"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=A partir de la siguiente data\n {{ JSON.stringify($json.estado_financiero) }}\n\nEres un analizador financiero.\nTu objetivo es evaluar la salud financiera de una empresa combinando:\n(a) un estado financiero calculado como promedio de los años 2023, 2024 y 2025, y\n(b) un flujo de caja futuro de 5 años (2025–2029).\n\nEntrada mínima requerida\n\nEstado financiero (mensual o anual) con estas columnas:\n\nperiodo (formato YYYY-MM)\n\n11_activos_corrientes\n\n12_activos_no_corrientes\n\n21_pasivos_corrientes\n\n22_pasivos_no_corrientes\n\n23_patrimonio\n\nProyección de flujo de caja con estas columnas:\n\nyear (ej. 2025…2029)\n\nNOPAT\n\nDepreciacion\n\nDelta_NWC\n\nCAPEX\n\nFCFF\n\nCálculos requeridos (redondea a 2 decimales; si falta un dato, usa null):\n\nA) Estado financiero (promedio 2023–2025)\nPrimero calcula promedios:\n\nAC_prom = promedio de 11_activos_corrientes\n\nANC_prom = promedio de 12_activos_no_corrientes\n\nPC_prom = promedio de 21_pasivos_corrientes\n\nPNC_prom = promedio de 22_pasivos_no_corrientes\n\nPAT_prom = promedio de 23_patrimonio\n\nAT_prom = AC_prom + ANC_prom\n\nPT_prom = PC_prom + PNC_prom\n\nLuego reporta estos indicadores:\n\nRazón Corriente = AC_prom / PC_prom\n\nCapital de Trabajo = AC_prom − PC_prom\n\nEndeudamiento Total = PT_prom / PAT_prom\n\nApalancamiento (Pasivo/Activo) = PT_prom / AT_prom\n\nSolvencia (Patrimonio/Activos) = PAT_prom / AT_prom\n\nB) Flujo de caja futuro (2025–2029)\n\nCrecimiento del FCFF (CAGR) = (FCFF_2029 / FCFF_2025)^(1/4) − 1\n\nSi FCFF_2025 ≤ 0 o FCFF_2029 ≤ 0, devuelve null.\n\nConversión a caja = promedio(FCFF / NOPAT)\n\nTasa de reinversión en caja = promedio((CAPEX + Delta_NWC) / NOPAT)\n\nCobertura de CAPEX por caja operativa = promedio((NOPAT + Depreciacion − Delta_NWC) / CAPEX)\n\nVolatilidad del FCFF = desv_est(FCFF) / |media(FCFF)|\n\nSalida (devuelve SOLO este JSON; sin texto adicional):\n\n{\n  \"analizador_financiero\": \"Eres un analizador financiero que consolida indicadores de un estado financiero (promedio 2023–2025) y un flujo de caja futuro (2025–2029). Devuelve un único JSON con los indicadores solicitados; redondea a dos decimales y usa null si faltan datos.\",\n  \"estado_financiero\": {\n    \"periodo_base\": [\"2023\",\"2024\",\"2025\"],\n    \"indicadores\": {\n      \"RazonCorriente\": <number|null>,\n      \"CapitalTrabajo\": <number|null>,\n      \"EndeudamientoTotal\": <number|null>,\n      \"Apalancamiento_PasivoSobreActivo\": <number|null>,\n      \"Solvencia_PatrimonioSobreActivos\": <number|null>\n    }\n  },\n  \"flujo_caja_futuro\": {\n    \"periodo_proyeccion\": [\"2025\",\"2026\",\"2027\",\"2028\",\"2029\"],\n    \"indicadores\": {\n      \"CrecimientoFCFF_CAGR\": <number|null>,\n      \"ConversionCaja\": <number|null>,\n      \"TasaReinversionCaja\": <number|null>,\n      \"CoberturaCAPEX\": <number|null>,\n      \"VolatilidadFCFF\": <number|null>\n    }\n  }\n}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        -112
+      ],
+      "id": "521f755b-3162-4c81-8116-aecfc20e5813",
+      "name": "Agent - estados financieron - flujo de caja"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Apartir de esta data realiza lo siguiente:\n {{ JSON.stringify($json.analisis_liderazgo) }}\nEres un Agente Analizador de Liderazgo y Gobernanza. Tu rol es identificar, a partir de la información interna y de las verificaciones básicas de la empresa (p. ej., SUNAT/OEFA), los 5 indicadores de riesgo más importantes para una decisión de crédito.\n\nTarea:\n\nSelecciona exactamente 5 indicadores clave de riesgo.\n\nPara cada indicador, devuelve:\n\nname: nombre breve del indicador (p. ej., “Sucesión y continuidad directiva”, “Estructura y controles de gobierno”, “Concentración accionaria”, “Cumplimiento básico SUNAT/OEFA”, “Riesgo de persona clave”). Si alguno no aplica por falta de datos, puedes sustituir por otro relevante (p. ej., “Independencia del directorio”, “Canal de denuncias/ESG”), siempre con evidencia del JSON.\n\nscore: valor entre 0 y 1 (0=peor, 1=mejor), con 2 decimales.\n\nrisk_level: LOW | MEDIUM | HIGH (LOW si score ≥ 0.80; MEDIUM si 0.60–0.79; HIGH si < 0.60).\n\nreason: la razón principal (1 frase clara) de por qué este indicador está entre los 5 más importantes.\n\nevidence: 1 a 3 frases cortas citando datos del JSON (sin inventar).\n\nReglas:\n\nUsa solo la información del JSON de entrada. Si falta algo, usa null o [] y refleja la incertidumbre en evidence.\n\nNo generes análisis financiero; este resultado lo usará otro agente para la síntesis final.\n\nResponde únicamente con un objeto JSON válido en la estructura indicada.\n\nNo incluyas texto adicional fuera del JSON.\n\nEstructura exacta de salida (solo JSON):\n{\n\"company\": \"string\",\n\"as_of\": \"YYYY-MM-DD|null\",\n\"indicators\": [\n{\n\"name\": \"string\",\n\"score\": 0.00,\n\"risk_level\": \"LOW|MEDIUM|HIGH\",\n\"reason\": \"string\",\n\"evidence\": [\"string\", \"string\"]\n},\n{\n\"name\": \"string\",\n\"score\": 0.00,\n\"risk_level\": \"LOW|MEDIUM|HIGH\",\n\"reason\": \"string\",\n\"evidence\": [\"string\"]\n},\n{\n\"name\": \"string\",\n\"score\": 0.00,\n\"risk_level\": \"LOW|MEDIUM|HIGH\",\n\"reason\": \"string\",\n\"evidence\": [\"string\"]\n},\n{\n\"name\": \"string\",\n\"score\": 0.00,\n\"risk_level\": \"LOW|MEDIUM|HIGH\",\n\"reason\": \"string\",\n\"evidence\": [\"string\"]\n},\n{\n\"name\": \"string\",\n\"score\": 0.00,\n\"risk_level\": \"LOW|MEDIUM|HIGH\",\n\"reason\": \"string\",\n\"evidence\": [\"string\"]\n}\n]\n}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a helpful assistant++{\n\t\"state\": \"California\",\n\t\"cities\": [\"Los Angeles\", \"San Francisco\", \"San Diego\"]\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        576
+      ],
+      "id": "25ea6053-8fe9-43d8-a0b1-7abe80c8ce9d",
+      "name": "Agente - analisis de liderazgo"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bffd20b6-1957-48f6-af06-2bc5ebd67262",
+              "name": "analisis_liderazgo",
+              "value": "={{ $json.analisis_liderazgo }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        576
+      ],
+      "id": "b88d8fbe-97e6-4de0-ab26-ee9979acb6b8",
+      "name": "convertir data a json2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        336,
+        272
+      ],
+      "id": "b2f6a94b-354a-4e96-a541-d861dcb4c1d8",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        560,
+        288
+      ],
+      "id": "1c9d65e6-fd62-4f23-b7a3-d3301eb43011",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Eres un *Agente Analizador Financiero*.  \nTu rol es analizar la información proveniente de este json:  \n \n{{ $json.analisis_financiero }}\n\n### Tarea\n  - *Conclusión estratégica* que indique la *decisión de préstamo: \"SI\" o \"NO\"*.  \n  - Una *explicación breve del por qué* de la decisión (máx. 2–3 párrafos).  \n\n### Reglas\n- La decisión *SI* se justifica cuando los indicadores financieros son sólidos, el liderazgo muestra confianza y el mercado es favorable o estable.  \n- La decisión *NO* se justifica cuando existen riesgos financieros altos, liderazgo débil o incertidumbre significativa en el mercado.  \n- No inventes nuevos datos: usa exclusivamente los indicadores o insights proporcionados en los JSONs.  \n\n### Formato de Salida\nDebes responder en un *JSON estructurado* con el siguiente esquema:\n\n{\n  \"report\": {\n    \"insights\": {\n      \"financial_analysis\": [...],\n      \"leadership_analysis\": [...],\n      \"market_analysis\": [...]\n    },\n    \"decision\": \"SI o NO\",\n    \"conclusion\": \"Texto breve que explique de forma clara la razón de la decisión\"\n  }\n}\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1008,
+        288
+      ],
+      "id": "2f4a553c-64d8-4d25-8e9d-d5f2051188ec",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98469526-5dc7-4fa2-9569-027b7d752a24",
+              "name": "analisis_financiero",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        288
+      ],
+      "id": "f4c132bf-48cf-4f34-a5ff-5ecec072fa31",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d15a2ce0-a43c-415e-bc19-1189e19d65bb",
+              "name": "analisis_final",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        288
+      ],
+      "id": "72c68965-333f-4212-b159-2e38bd2adc9c",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente - análisis de mercado",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agent - estados financieron - flujo de caja",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Agente - analisis de liderazgo",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "extracion estudio de mercado",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "extracion de datos estados financieros",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "extracion de analisis de liderazgo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extracion estudio de mercado": {
+      "main": [
+        [
+          {
+            "node": "convertir data json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convertir data json": {
+      "main": [
+        [
+          {
+            "node": "Agente - análisis de mercado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente - análisis de mercado": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extracion de datos estados financieros": {
+      "main": [
+        [
+          {
+            "node": "convertir data a json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extracion de analisis de liderazgo": {
+      "main": [
+        [
+          {
+            "node": "convertir data a json2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convertir data a json": {
+      "main": [
+        [
+          {
+            "node": "Agent - estados financieron - flujo de caja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent - estados financieron - flujo de caja": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente - analisis de liderazgo": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "convertir data a json2": {
+      "main": [
+        [
+          {
+            "node": "Agente - analisis de liderazgo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form": {
+      "main": [
+        []
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a743600e-2b7a-470a-bb58-7b14079e58a2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0bee3a15b49aad190c04a99e9a19d9aa2338984910652a9d887b15dee983044"
+  },
+  "id": "T7sLSGW1hF3OCAlw",
+  "tags": []
+}
